@@ -264,6 +264,63 @@ function renderHistogram(data) {
     ctx.stroke();
   }
 
+  const stats = computeStatistics(combined);
+  const normalColor = '#fcd34d';
+  if (stats.std > 0) {
+    const intervalAlpha = highlightedModeIndex === null ? 0.08 : 0.04;
+    const segmentWidths = [1, 2, 3];
+    segmentWidths.forEach((k, idx) => {
+      const left = stats.mean - k * stats.std;
+      const right = stats.mean + k * stats.std;
+      const leftX = margin + graphWidth * normalize(left, min, max);
+      const rightX = margin + graphWidth * normalize(right, min, max);
+      if (rightX >= margin && leftX <= margin + graphWidth) {
+        ctx.fillStyle = `rgba(252, 211, 77, ${0.04 + idx * 0.02})`;
+        ctx.fillRect(Math.max(leftX, margin), margin, Math.max(0, Math.min(rightX, margin + graphWidth) - Math.max(leftX, margin)), graphHeight);
+      }
+    });
+
+    ctx.save();
+    ctx.setLineDash([6, 8]);
+    ctx.strokeStyle = 'rgba(252, 211, 77, 0.55)';
+    ctx.lineWidth = 2;
+    [1, 2, 3].forEach(k => {
+      const x = margin + graphWidth * normalize(stats.mean + k * stats.std, min, max);
+      if (x >= margin && x <= margin + graphWidth) {
+        ctx.beginPath();
+        ctx.moveTo(x, margin);
+        ctx.lineTo(x, margin + graphHeight);
+        ctx.stroke();
+      }
+      const xNeg = margin + graphWidth * normalize(stats.mean - k * stats.std, min, max);
+      if (xNeg >= margin && xNeg <= margin + graphWidth) {
+        ctx.beginPath();
+        ctx.moveTo(xNeg, margin);
+        ctx.lineTo(xNeg, margin + graphHeight);
+        ctx.stroke();
+      }
+    });
+    ctx.restore();
+
+    ctx.beginPath();
+    for (let i = 0; i <= 200; i += 1) {
+      const t = i / 200;
+      const xValue = min + t * (max - min);
+      const pdf = (1 / (Math.sqrt(2 * Math.PI) * stats.std)) * Math.exp(-0.5 * Math.pow((xValue - stats.mean) / stats.std, 2));
+      const expectedCount = pdf * combined.length * binWidth;
+      const y = margin + graphHeight - (expectedCount / maxBin) * (graphHeight - 16);
+      const xPosition = margin + t * graphWidth;
+      if (i === 0) {
+        ctx.moveTo(xPosition, y);
+      } else {
+        ctx.lineTo(xPosition, y);
+      }
+    }
+    ctx.strokeStyle = normalColor;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
   const activeIndex = highlightedModeIndex;
   modes.forEach((mode, index) => {
     const color = colorPalette[index % colorPalette.length];
