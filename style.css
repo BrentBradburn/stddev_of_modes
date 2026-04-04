@@ -218,6 +218,34 @@ header p {
   gap: 20px;
 }
 
+.mode-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.mode-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.mode-chip-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.mode-chip span {
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
 canvas {
   border-radius: 24px;
   width: 100%;

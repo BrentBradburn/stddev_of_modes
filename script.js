@@ -10,6 +10,7 @@ const statMean = document.getElementById('statMean');
 const statMedian = document.getElementById('statMedian');
 const statMode = document.getElementById('statMode');
 const statStd = document.getElementById('statStd');
+const modeLegend = document.getElementById('modeLegend');
 
 let modes = [];
 let highlightedModeIndex = null;
@@ -134,6 +135,20 @@ function refreshModeCards() {
   modes.forEach((mode, index) => {
     modesContainer.appendChild(buildModeCard(mode, index));
   });
+  updateLegend();
+}
+
+function updateLegend() {
+  modeLegend.innerHTML = '';
+  modes.forEach((mode, index) => {
+    const chip = document.createElement('div');
+    chip.className = 'mode-chip';
+    chip.innerHTML = `
+      <span class="mode-chip-swatch" style="background: ${colorPalette[index % colorPalette.length]};"></span>
+      <span>Mode ${index + 1}: ${mode.quantity} samples, μ=${mode.mean}, σ²=${mode.variance}</span>
+    `;
+    modeLegend.appendChild(chip);
+  });
 }
 
 function addMode(mode = null) {
@@ -152,24 +167,28 @@ function resetModes() {
     { quantity: 36, mean: 8, variance: 6 },
   ];
   refreshModeCards();
-  renderHistogram([]);
+  lastData = { combined: [], modeData: [] };
+  renderHistogram(lastData);
   updateStats([], true);
 }
 
-let lastData = [];
+let lastData = { combined: [], modeData: [] };
 
 function generateData() {
-  const data = [];
-  modes.forEach(mode => {
+  const combined = [];
+  const modeData = modes.map(mode => {
+    const modeSamples = [];
     for (let i = 0; i < mode.quantity; i += 1) {
-      data.push(sampleGaussian(mode.mean, mode.variance));
+      const sample = sampleGaussian(mode.mean, mode.variance);
+      combined.push(sample);
+      modeSamples.push(sample);
     }
+    return modeSamples;
   });
 
-  lastData = data;
-  const stats = computeStatistics(data);
-  updateStats(data);
-  renderHistogram(data);
+  lastData = { combined, modeData };
+  updateStats(combined);
+  renderHistogram(lastData);
 }
 
 function updateStats(data, reset = false) {
@@ -186,7 +205,10 @@ function renderHistogram(data) {
   const height = histogramCanvas.height;
   ctx.clearRect(0, 0, width, height);
 
-  if (data.length === 0) {
+  const combined = (data && data.combined) || [];
+  const modeData = (data && data.modeData) || [];
+
+  if (combined.length === 0) {
     ctx.fillStyle = 'rgba(226, 232, 240, 0.12)';
     ctx.fillRect(0, 0, width, height);
     ctx.fillStyle = 'rgba(226, 232, 240, 0.55)';
@@ -196,18 +218,21 @@ function renderHistogram(data) {
     return;
   }
 
-  const min = Math.min(...data);
-  const max = Math.max(...data);
+  const min = Math.min(...combined);
+  const max = Math.max(...combined);
   const binCount = 32;
   const binWidth = (max - min) / binCount;
-  const bins = new Array(binCount).fill(0);
+  const modeBins = Array.from({ length: binCount }, () => Array(modes.length).fill(0));
 
-  data.forEach(value => {
-    const index = Math.min(Math.floor((value - min) / binWidth), binCount - 1);
-    bins[index] += 1;
+  modeData.forEach((modeSamples, modeIndex) => {
+    modeSamples.forEach(value => {
+      const index = Math.min(Math.floor((value - min) / binWidth), binCount - 1);
+      modeBins[index][modeIndex] += 1;
+    });
   });
 
-  const maxBin = Math.max(...bins);
+  const totalBins = modeBins.map(bin => bin.reduce((sum, count) => sum + count, 0));
+  const maxBin = Math.max(...totalBins);
   const margin = 48;
   const graphWidth = width - margin * 2;
   const graphHeight = height - margin * 2;
@@ -215,11 +240,18 @@ function renderHistogram(data) {
   ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
   ctx.fillRect(margin, margin, graphWidth, graphHeight);
 
-  bins.forEach((count, index) => {
-    const x = margin + (index * graphWidth) / binCount;
-    const barHeight = maxBin ? (count / maxBin) * (graphHeight - 16) : 0;
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.7)';
-    ctx.fillRect(x + 2, margin + graphHeight - barHeight, graphWidth / binCount - 4, barHeight);
+  totalBins.forEach((total, binIndex) => {
+    const x = margin + (binIndex * graphWidth) / binCount;
+    let y = margin + graphHeight;
+    modeBins[binIndex].forEach((count, modeIndex) => {
+      if (count === 0) return;
+      const segmentHeight = maxBin ? (count / maxBin) * (graphHeight - 16) : 0;
+      const color = colorPalette[modeIndex % colorPalette.length];
+      const alpha = highlightedModeIndex === null || highlightedModeIndex === modeIndex ? 0.9 : 0.25;
+      y -= segmentHeight;
+      ctx.fillStyle = hexToRgba(color, alpha);
+      ctx.fillRect(x + 2, y, graphWidth / binCount - 4, segmentHeight);
+    });
   });
 
   ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
@@ -236,19 +268,14 @@ function renderHistogram(data) {
   modes.forEach((mode, index) => {
     const color = colorPalette[index % colorPalette.length];
     const x = margin + graphWidth * normalize(mode.mean, min, max);
-    const alpha = activeIndex === null ? 0.5 : activeIndex === index ? 1 : 0.2;
+    const alpha = activeIndex === null ? 0.4 : activeIndex === index ? 0.9 : 0.12;
 
     ctx.strokeStyle = hexToRgba(color, alpha);
-    ctx.lineWidth = activeIndex === index ? 4 : 2;
+    ctx.lineWidth = activeIndex === index ? 3 : 1.5;
     ctx.beginPath();
     ctx.moveTo(x, margin);
     ctx.lineTo(x, margin + graphHeight);
     ctx.stroke();
-
-    ctx.fillStyle = hexToRgba(color, 0.85);
-    ctx.font = '16px Inter, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`μ=${mode.mean}`, x, margin + 18);
   });
 }
 
