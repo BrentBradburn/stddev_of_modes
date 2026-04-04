@@ -90,7 +90,7 @@ header p {
 
 #addModeButton,
 #generateButton,
-#resetButton,
+#randomizeButton,
 .mode-action {
   border: none;
   cursor: pointer;

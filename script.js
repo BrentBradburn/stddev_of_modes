@@ -1,7 +1,7 @@
 const modesContainer = document.getElementById('modesContainer');
 const addModeButton = document.getElementById('addModeButton');
 const generateButton = document.getElementById('generateButton');
-const resetButton = document.getElementById('resetButton');
+const randomizeButton = document.getElementById('randomizeButton');
 const histogramCanvas = document.getElementById('histogramCanvas');
 const ctx = histogramCanvas.getContext('2d');
 
@@ -164,6 +164,17 @@ function addMode(mode = null) {
   };
   modes.push(randomMode);
   refreshModeCards();
+}
+
+function randomizeModes() {
+  modes = modes.map(mode => ({
+    ...mode,
+    quantity: quantityOptions[Math.floor(Math.random() * quantityOptions.length)],
+    mean: Math.round((Math.random() * 80 - 40) * 10) / 10,
+    variance: Math.round((Math.random() * 40 + 5) * 10) / 10,
+  }));
+  refreshModeCards();
+  generateData();
 }
 
 function resetModes() {
@@ -352,6 +363,6 @@ function hexToRgba(hex, alpha = 1) {
 
 addModeButton.addEventListener('click', () => addMode());
 generateButton.addEventListener('click', generateData);
-resetButton.addEventListener('click', resetModes);
+randomizeButton.addEventListener('click', randomizeModes);
 
 resetModes();
