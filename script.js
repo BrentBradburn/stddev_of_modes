@@ -15,6 +15,7 @@ const modeLegend = document.getElementById('modeLegend');
 let modes = [];
 let highlightedModeIndex = null;
 
+const quantityOptions = [0, 1, 2, 4, 8, 16, 32, 64, 128, 256];
 const colorPalette = ['#38bdf8', '#f472b6', '#a78bfa', '#34d399', '#fb7185'];
 
 function normalize(value, min, max) {
@@ -100,32 +101,36 @@ function buildModeCard(mode, index) {
 
 function createInput(labelText, field, value, min, max, step, index) {
   const wrapper = document.createElement('label');
-  wrapper.innerHTML = `<span>${labelText}</span>`;
+  wrapper.innerHTML = `<span>${labelText}: ${value}</span>`;
 
   const input = document.createElement('input');
-  input.type = field === 'quantity' ? 'number' : 'range';
   input.name = field;
-  input.value = value;
-  input.min = min;
-  input.max = max;
   input.step = step;
 
   if (field === 'quantity') {
-    input.style.width = '100%';
-  }
-
-  input.addEventListener('input', () => {
-    const newValue = field === 'quantity' ? Number(input.value) : Number(input.value);
-    modes[index][field] = newValue;
-    if (field !== 'quantity') {
+    input.type = 'range';
+    input.min = 0;
+    input.max = quantityOptions.length - 1;
+    input.value = quantityOptions.indexOf(value);
+    input.addEventListener('input', () => {
+      const newValue = quantityOptions[Number(input.value)];
+      modes[index][field] = newValue;
       wrapper.querySelector('span').textContent = `${labelText}: ${newValue}`;
-    }
-  });
-
-  if (field !== 'quantity') {
+    });
+  } else {
+    input.type = 'range';
+    input.value = value;
+    input.min = min;
+    input.max = max;
+    input.addEventListener('input', () => {
+      const newValue = Number(input.value);
+      modes[index][field] = newValue;
+      wrapper.querySelector('span').textContent = `${labelText}: ${newValue}`;
+    });
     wrapper.querySelector('span').textContent = `${labelText}: ${value}`;
   }
 
+  input.style.width = '100%';
   wrapper.appendChild(input);
   return wrapper;
 }
@@ -153,7 +158,7 @@ function updateLegend() {
 
 function addMode(mode = null) {
   const randomMode = mode || {
-    quantity: Math.floor(Math.random() * 80) + 20,
+    quantity: quantityOptions[Math.floor(Math.random() * (quantityOptions.length - 1)) + 1],
     mean: Math.round((Math.random() * 80 - 40) * 10) / 10,
     variance: Math.round((Math.random() * 40 + 5) * 10) / 10,
   };
@@ -163,8 +168,8 @@ function addMode(mode = null) {
 
 function resetModes() {
   modes = [
-    { quantity: 24, mean: -12, variance: 10 },
-    { quantity: 36, mean: 8, variance: 6 },
+    { quantity: 16, mean: -12, variance: 10 },
+    { quantity: 32, mean: 8, variance: 6 },
   ];
   refreshModeCards();
   lastData = { combined: [], modeData: [] };
