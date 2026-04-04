@@ -1,0 +1,253 @@
+:root {
+  --bg: #0f172a;
+  --panel: #111827;
+  --panel-alt: #1e293b;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.16);
+  --border: rgba(148, 163, 184, 0.16);
+  --shadow: 0 18px 64px rgba(15, 23, 42, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  background: radial-gradient(circle at top, rgba(56, 189, 248, 0.14), transparent 26%),
+              linear-gradient(180deg, #020617 0%, #0f172a 100%);
+  color: var(--text);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.08), transparent 18%),
+              radial-gradient(circle at 80% 30%, rgba(99, 102, 241, 0.08), transparent 20%);
+  pointer-events: none;
+}
+
+.app-shell {
+  position: relative;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 32px 24px 60px;
+}
+
+header {
+  margin-bottom: 28px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+  font-size: clamp(2rem, 3vw, 3rem);
+  letter-spacing: -0.04em;
+}
+
+header p {
+  margin: 10px auto 0;
+  max-width: 680px;
+  color: var(--muted);
+}
+
+.panel {
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.panel-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr;
+  gap: 24px;
+}
+
+.controls-panel {
+  min-width: 0;
+}
+
+#addModeButton,
+#generateButton,
+#resetButton,
+.mode-action {
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  border-radius: 14px;
+  padding: 12px 18px;
+}
+
+.primary {
+  background: linear-gradient(135deg, #22d3ee, #818cf8);
+  color: #020617;
+}
+
+.secondary {
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--text);
+}
+
+.large {
+  width: 100%;
+}
+
+#addModeButton {
+  font-weight: 600;
+}
+
+#modesContainer {
+  display: grid;
+  gap: 18px;
+}
+
+.mode-card {
+  background: rgba(30, 41, 59, 0.95);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 18px;
+  padding: 18px;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.mode-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.mode-card.active {
+  border-color: rgba(56, 189, 248, 0.7);
+}
+
+.mode-card h3 {
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 1rem;
+}
+
+.mode-card label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.mode-card input[type="number"],
+.mode-card input[type="range"] {
+  width: 100%;
+}
+
+.mode-controls {
+  display: grid;
+  gap: 12px;
+}
+
+.mode-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.mode-action {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.stats-grid div {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.08);
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.stats-grid span {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.stats-grid strong {
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.panel-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.visualization-panel {
+  overflow: hidden;
+}
+
+.visualization-content {
+  display: grid;
+  gap: 20px;
+}
+
+canvas {
+  border-radius: 24px;
+  width: 100%;
+  height: auto;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.85));
+}
+
+.notes {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .panel {
+    padding: 18px;
+  }
+
+  .panel-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .mode-meta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

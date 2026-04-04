@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Statistical Modes Explorer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <h1>Statistical Modes Explorer</h1>
+      <p>Experiment with synthetic datasets by tuning quantity, mean, and variance for multiple modes.</p>
+    </header>
+
+    <main>
+      <section class="dashboard">
+        <div class="panel controls-panel">
+          <div class="panel-header">
+            <h2>Modes</h2>
+            <button id="addModeButton" class="primary">Auto-generate mode</button>
+          </div>
+          <div id="modesContainer"></div>
+        </div>
+
+        <div class="panel stats-panel">
+          <div class="panel-header">
+            <h2>Summary Statistics</h2>
+          </div>
+          <div class="stats-grid">
+            <div><span>Count</span><strong id="statCount">0</strong></div>
+            <div><span>Mean</span><strong id="statMean">0</strong></div>
+            <div><span>Median</span><strong id="statMedian">0</strong></div>
+            <div><span>Mode(s)</span><strong id="statMode">—</strong></div>
+            <div><span>Std. Dev.</span><strong id="statStd">0</strong></div>
+          </div>
+          <div class="panel-actions">
+            <button id="generateButton" class="primary large">Generate Dataset</button>
+            <button id="resetButton" class="secondary">Reset to defaults</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel visualization-panel">
+        <div class="panel-header">
+          <h2>Visualization</h2>
+        </div>
+        <div class="visualization-content">
+          <canvas id="histogramCanvas" width="920" height="360"></canvas>
+          <div class="notes">
+            <p>Blue bars show the synthetic population histogram. Colored lines show each mode's mean. Hover a mode card to highlight its line.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
