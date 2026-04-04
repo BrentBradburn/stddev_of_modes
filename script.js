@@ -8,7 +8,6 @@ const ctx = histogramCanvas.getContext('2d');
 const statCount = document.getElementById('statCount');
 const statMean = document.getElementById('statMean');
 const statMedian = document.getElementById('statMedian');
-const statMode = document.getElementById('statMode');
 const statStd = document.getElementById('statStd');
 const modeLegend = document.getElementById('modeLegend');
 
@@ -209,10 +208,9 @@ function generateData() {
 
 function updateStats(data, reset = false) {
   statCount.textContent = reset ? '0' : data.length;
-  const stats = reset ? { mean: 0, median: 0, mode: [], std: 0 } : computeStatistics(data);
+  const stats = reset ? { mean: 0, median: 0, std: 0 } : computeStatistics(data);
   statMean.textContent = reset ? '0' : stats.mean.toFixed(2);
   statMedian.textContent = reset ? '0' : stats.median.toFixed(2);
-  statMode.textContent = reset ? '—' : stats.mode.join(', ');
   statStd.textContent = reset ? '0' : stats.std.toFixed(2);
 }
 
