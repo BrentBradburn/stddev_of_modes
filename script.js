@@ -10,11 +10,15 @@ const statMean = document.getElementById('statMean');
 const statMedian = document.getElementById('statMedian');
 const statStd = document.getElementById('statStd');
 const modeLegend = document.getElementById('modeLegend');
+const scaleSlider = document.getElementById('scaleSlider');
+const scaleValue = document.getElementById('scaleValue');
 
 let modes = [];
 let highlightedModeIndex = null;
+let quantityScale = 1;
 
 const quantityOptions = [0, 1, 2, 4, 8, 16, 32, 64, 128, 256];
+const scaleOptions = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024];
 const colorPalette = ['#38bdf8', '#f472b6', '#a78bfa', '#34d399', '#fb7185'];
 
 function normalize(value, min, max) {
@@ -142,14 +146,23 @@ function refreshModeCards() {
   updateLegend();
 }
 
+function getScaledQuantity(mode) {
+  return mode.quantity * quantityScale;
+}
+
 function updateLegend() {
   modeLegend.innerHTML = '';
   modes.forEach((mode, index) => {
+    const actualQuantity = getScaledQuantity(mode);
+    const quantityText = quantityScale === 1
+      ? `${actualQuantity} samples`
+      : `${actualQuantity} samples (${mode.quantity}×${quantityScale})`;
+
     const chip = document.createElement('div');
     chip.className = 'mode-chip';
     chip.innerHTML = `
       <span class="mode-chip-swatch" style="background: ${colorPalette[index % colorPalette.length]};"></span>
-      <span>Mode ${index + 1}: ${mode.quantity} samples, μ=${mode.mean}, σ²=${mode.variance}</span>
+      <span>Mode ${index + 1}: ${quantityText}, μ=${mode.mean}, σ²=${mode.variance}</span>
     `;
     modeLegend.appendChild(chip);
   });
@@ -176,11 +189,23 @@ function randomizeModes() {
   generateData();
 }
 
+scaleSlider.addEventListener('input', () => {
+  quantityScale = scaleOptions[Number(scaleSlider.value)];
+  scaleValue.textContent = quantityScale;
+  refreshModeCards();
+  if (lastData.combined.length) {
+    generateData();
+  }
+});
+
 function resetModes() {
   modes = [
     { quantity: 16, mean: -12, variance: 10 },
     { quantity: 32, mean: 8, variance: 6 },
   ];
+  quantityScale = 1;
+  scaleSlider.value = 0;
+  scaleValue.textContent = quantityScale;
   refreshModeCards();
   lastData = { combined: [], modeData: [] };
   renderHistogram(lastData);
@@ -193,7 +218,8 @@ function generateData() {
   const combined = [];
   const modeData = modes.map(mode => {
     const modeSamples = [];
-    for (let i = 0; i < mode.quantity; i += 1) {
+    const actualQuantity = getScaledQuantity(mode);
+    for (let i = 0; i < actualQuantity; i += 1) {
       const sample = sampleGaussian(mode.mean, mode.variance);
       combined.push(sample);
       modeSamples.push(sample);

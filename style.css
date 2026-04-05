@@ -209,6 +209,21 @@ header p {
   flex-wrap: wrap;
 }
 
+.scale-control {
+  width: 100%;
+}
+
+.scale-control label {
+  display: grid;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.scale-control strong {
+  color: var(--text);
+}
+
 .visualization-panel {
   overflow: hidden;
 }
