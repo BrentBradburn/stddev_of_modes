@@ -215,6 +215,7 @@ function resetModes() {
 }
 
 let lastData = { combined: [], modeData: [] };
+let lastStats = null;
 
 function generateData() {
   const combined = [];
@@ -229,20 +230,22 @@ function generateData() {
     return modeSamples;
   });
 
+  const stats = computeStatistics(combined);
   lastData = { combined, modeData };
-  updateStats(combined);
-  renderHistogram(lastData);
+  lastStats = stats;
+  updateStats(combined, false, stats);
+  renderHistogram(lastData, stats);
 }
 
-function updateStats(data, reset = false) {
+function updateStats(data, reset = false, stats = null) {
   statCount.textContent = reset ? '0' : data.length;
-  const stats = reset ? { mean: 0, median: 0, std: 0 } : computeStatistics(data);
-  statMean.textContent = reset ? '0' : stats.mean.toFixed(2);
-  statMedian.textContent = reset ? '0' : stats.median.toFixed(2);
-  statStd.textContent = reset ? '0' : stats.std.toFixed(2);
+  const normalizedStats = reset ? { mean: 0, median: 0, std: 0 } : (stats || computeStatistics(data));
+  statMean.textContent = reset ? '0' : normalizedStats.mean.toFixed(2);
+  statMedian.textContent = reset ? '0' : normalizedStats.median.toFixed(2);
+  statStd.textContent = reset ? '0' : normalizedStats.std.toFixed(2);
 }
 
-function renderHistogram(data) {
+function renderHistogram(data, stats = lastStats) {
   const width = histogramCanvas.width;
   const height = histogramCanvas.height;
   ctx.clearRect(0, 0, width, height);
@@ -260,9 +263,9 @@ function renderHistogram(data) {
     return;
   }
 
-  const stats = computeStatistics(combined);
-  const min = stats.min;
-  const max = stats.max;
+  const normalizedStats = stats || computeStatistics(combined);
+  const min = normalizedStats.min;
+  const max = normalizedStats.max;
   const binCount = 32;
   const binWidth = (max - min) / binCount;
   const modeBins = Array.from({ length: binCount }, () => Array(modes.length).fill(0));
@@ -308,12 +311,12 @@ function renderHistogram(data) {
   }
 
   const normalColor = '#fcd34d';
-  if (stats.std > 0) {
+  if (normalizedStats.std > 0) {
     const intervalAlpha = highlightedModeIndex === null ? 0.08 : 0.04;
     const segmentWidths = [1, 2, 3];
     segmentWidths.forEach((k, idx) => {
-      const left = stats.mean - k * stats.std;
-      const right = stats.mean + k * stats.std;
+      const left = normalizedStats.mean - k * normalizedStats.std;
+      const right = normalizedStats.mean + k * normalizedStats.std;
       const leftX = margin + graphWidth * normalize(left, min, max);
       const rightX = margin + graphWidth * normalize(right, min, max);
       if (rightX >= margin && leftX <= margin + graphWidth) {
@@ -327,14 +330,14 @@ function renderHistogram(data) {
     ctx.strokeStyle = 'rgba(252, 211, 77, 0.55)';
     ctx.lineWidth = 2;
     [1, 2, 3].forEach(k => {
-      const x = margin + graphWidth * normalize(stats.mean + k * stats.std, min, max);
+      const x = margin + graphWidth * normalize(normalizedStats.mean + k * normalizedStats.std, min, max);
       if (x >= margin && x <= margin + graphWidth) {
         ctx.beginPath();
         ctx.moveTo(x, margin);
         ctx.lineTo(x, margin + graphHeight);
         ctx.stroke();
       }
-      const xNeg = margin + graphWidth * normalize(stats.mean - k * stats.std, min, max);
+      const xNeg = margin + graphWidth * normalize(normalizedStats.mean - k * normalizedStats.std, min, max);
       if (xNeg >= margin && xNeg <= margin + graphWidth) {
         ctx.beginPath();
         ctx.moveTo(xNeg, margin);
@@ -348,7 +351,7 @@ function renderHistogram(data) {
     for (let i = 0; i <= 200; i += 1) {
       const t = i / 200;
       const xValue = min + t * (max - min);
-      const pdf = (1 / (Math.sqrt(2 * Math.PI) * stats.std)) * Math.exp(-0.5 * Math.pow((xValue - stats.mean) / stats.std, 2));
+      const pdf = (1 / (Math.sqrt(2 * Math.PI) * normalizedStats.std)) * Math.exp(-0.5 * Math.pow((xValue - normalizedStats.mean) / normalizedStats.std, 2));
       const expectedCount = pdf * combined.length * binWidth;
       const y = margin + graphHeight - (expectedCount / maxBin) * (graphHeight - 16);
       const xPosition = margin + t * graphWidth;
