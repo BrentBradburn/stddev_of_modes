@@ -60,7 +60,9 @@ function computeStatistics(data) {
 
   const variance = data.reduce((sum, value) => sum + Math.pow(value - mean, 2), 0) / data.length;
   const std = Math.sqrt(variance);
-  return { mean, median, mode, std };
+  const min = sorted[0];
+  const max = sorted[sorted.length - 1];
+  return { mean, median, mode, std, min, max };
 }
 
 function buildModeCard(mode, index) {
@@ -258,8 +260,9 @@ function renderHistogram(data) {
     return;
   }
 
-  const min = Math.min(...combined);
-  const max = Math.max(...combined);
+  const stats = computeStatistics(combined);
+  const min = stats.min;
+  const max = stats.max;
   const binCount = 32;
   const binWidth = (max - min) / binCount;
   const modeBins = Array.from({ length: binCount }, () => Array(modes.length).fill(0));
@@ -304,7 +307,6 @@ function renderHistogram(data) {
     ctx.stroke();
   }
 
-  const stats = computeStatistics(combined);
   const normalColor = '#fcd34d';
   if (stats.std > 0) {
     const intervalAlpha = highlightedModeIndex === null ? 0.08 : 0.04;
